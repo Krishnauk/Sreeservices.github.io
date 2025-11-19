@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ID Card Maker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f3f3;
+      padding: 20px;
+    }
+    .container {
+      display: flex;
+      gap: 30px;
+    }
+    .form-box, .card-preview {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      width: 45%;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .card {
+      width: 250px;
+      height: 400px;
+      background: #e3f2fd;
+      padding: 15px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .photo {
+      width: 120px;
+      height: 120px;
+      border-radius: 10px;
+      background: #ddd;
+      margin: 0 auto 10px;
+      overflow: hidden;
+    }
+    .photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    #qr {
+      margin-top: 10px;
+    }
+    button {
+      padding: 10px;
+      margin-top: 10px;
+      width: 100%;
+      border: none;
+      font-size: 16px;
+      background: #2196f3;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<h2>ID Card Generator Website</h2>
+
+<div class="container">
+  <!-- Form Inputs -->
+  <div class="form-box">
+    <label>Name:</label><br>
+    <input type="text" id="name" /><br><br>
+
+    <label>Mobile:</label><br>
+    <input type="text" id="mobile" /><br><br>
+
+    <label>Department:</label><br>
+    <input type="text" id="dept" /><br><br>
+
+    <label>Blood Group:</label><br>
+    <input type="text" id="blood" /><br><br>
+
+    <label>Upload Photo:</label><br>
+    <input type="file" id="photo" accept="image/*" /><br><br>
+
+    <button onclick="generateID()">Generate ID Card</button>
+    <button onclick="downloadCard()">Download ID Card</button>
+  </div>
+
+  <!-- ID Card Preview -->
+  <div class="card-preview">
+    <div id="idCard" class="card">
+      <h3><b>Company ID Card</b></h3>
+
+      <div class="photo" id="previewPhoto"></div>
+
+      <h2 id="pName">Name</h2>
+      <p id="pDept">Department</p>
+      <p id="pMobile">Mobile: </p>
+      <p id="pBlood">Blood: </p>
+
+      <div id="qr"></div>
+    </div>
+  </div>
+</div>
+
+<!-- QR Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+function generateID() {
+  document.getElementById("pName").innerText = document.getElementById("name").value;
+  document.getElementById("pDept").innerText = "Department: " + document.getElementById("dept").value;
+  document.getElementById("pMobile").innerText = "Mobile: " + document.getElementById("mobile").value;
+  document.getElementById("pBlood").innerText = "Blood: " + document.getElementById("blood").value;
+
+  // Photo preview
+  const file = document.getElementById("photo").files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById("previewPhoto").innerHTML = `<img src="${e.target.result}" />`;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // QR Code (clear old one)
+  document.getElementById("qr").innerHTML = "";
+  let data = `
+Name: ${document.getElementById("name").value}
+Mobile: ${document.getElementById("mobile").value}
+Department: ${document.getElementById("dept").value}
+Blood: ${document.getElementById("blood").value}
+`;
+  new QRCode(document.getElementById("qr"), data);
+}
+
+// Download ID Card as Image
+function downloadCard() {
+  html2canvas(document.querySelector("#idCard")).then(canvas => {
+    let link = document.createElement("a");
+    link.download = "id-card.png";
+    link.href = canvas.toDataURL();
+    link.click();
+  });
+}
+</script>
+
+<!-- HTML2Canvas for downloading -->
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+</body>
+</html>
